@@ -1,0 +1,81 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="hero">
+    <div>
+      <p class="eyebrow">OIDC test client</p>
+      <h1>Sign in and inspect token claims</h1>
+      <p class="lede">
+        This app discovers the provider metadata from
+        <code>{{ provider_config.issuer if provider_config else "the configured discovery URL" }}</code>
+        and runs an authorization code flow with PKCE.
+      </p>
+    </div>
+    <div class="actions">
+      {% if user %}
+        <a class="button button-secondary" href="{{ url_for('logout') }}">Sign out</a>
+      {% else %}
+        <a class="button" href="{{ url_for('login') }}">Sign in</a>
+      {% endif %}
+    </div>
+  </section>
+
+  {% if provider_error %}
+    <section class="card error-card">
+      <h2>Discovery error</h2>
+      <p>{{ provider_error }}</p>
+    </section>
+  {% endif %}
+
+  <section class="grid">
+    <article class="card">
+      <h2>Provider metadata</h2>
+      {% if provider_config %}
+        <pre>{{ pretty_json(provider_config) }}</pre>
+      {% else %}
+        <p>Provider metadata is unavailable.</p>
+      {% endif %}
+    </article>
+
+    <article class="card">
+      <h2>Session</h2>
+      {% if user %}
+        <pre>{{ pretty_json(user) }}</pre>
+      {% else %}
+        <p>No authenticated session.</p>
+      {% endif %}
+    </article>
+  </section>
+
+  <section class="grid">
+    <article class="card">
+      <h2>ID token claims</h2>
+      {% if id_token_details %}
+        <pre>{{ pretty_json(id_token_details.claims) }}</pre>
+        <details>
+          <summary>Raw ID token</summary>
+          <pre class="token">{{ id_token }}</pre>
+        </details>
+      {% else %}
+        <p>No ID token available.</p>
+      {% endif %}
+    </article>
+
+    <article class="card">
+      <h2>Access token claims</h2>
+      {% if access_token_details %}
+        {% if access_token_details.claims %}
+          <pre>{{ pretty_json(access_token_details.claims) }}</pre>
+        {% else %}
+          <p>This access token is not a JWT, so there are no local claims to decode.</p>
+        {% endif %}
+        <details>
+          <summary>Raw access token</summary>
+          <pre class="token">{{ access_token }}</pre>
+        </details>
+      {% else %}
+        <p>No access token available.</p>
+      {% endif %}
+    </article>
+  </section>
+{% endblock %}

@@ -1,0 +1,10 @@
+{% extends "base.html" %}
+
+{% block content %}
+  <section class="card error-card">
+    <p class="eyebrow">Authentication error</p>
+    <h1>OIDC flow failed</h1>
+    <p>{{ message }}</p>
+    <a class="button" href="{{ url_for('index') }}">Back home</a>
+  </section>
+{% endblock %}
